@@ -6,21 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
+    public function up()
     {
         Schema::create('historico_acoes', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('usuario_id')->constrained('users')->onDelete('cascade');
+            $table->string('acao', 200); // Ex: 'LOGIN', 'CRIAR_INVESTIMENTO'
+            $table->string('modulo', 50); // Ex: 'AUTH', 'INVESTIMENTOS'
+            $table->text('detalhes')->nullable();
+            $table->string('ip', 45);
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
+    public function down()
     {
         Schema::dropIfExists('historico_acoes');
     }

@@ -4,12 +4,20 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Investimento;
+use App\Services\CalculoInvestimentoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class InvestimentoController extends Controller
 {
+    protected $calculoService;
+
+    public function __construct(CalculoInvestimentoService $calculoService)
+    {
+        $this->calculoService = $calculoService;
+    }
+
     /**
      * Lista todos os investimentos do usuário autenticado.
      *
@@ -174,5 +182,47 @@ class InvestimentoController extends Controller
                     ->get();
 
         return response()->json($resumo);
+    }
+
+    /**
+     * Retorna estatísticas gerais dos investimentos do usuário
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function estatisticas(Request $request)
+    {
+        $investimentos = Auth::user()->investimentos;
+        $estatisticas = $this->calculoService->calcularEstatisticasGerais($investimentos);
+
+        return response()->json([
+            'sucesso' => true,
+            'estatisticas' => $estatisticas,
+        ]);
+    }
+
+    /**
+     * Retorna resumo completo de um investimento específico
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\Investimento $investimento
+     * @return \Illuminate\Http\JsonResponse
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function resumo(Request $request, Investimento $investimento)
+    {
+        // Garante que o usuário só possa ver seus próprios investimentos
+        if ($request->user()->id !== $investimento->usuario_id) {
+            throw ValidationException::withMessages([
+                'mensagem' => ['Você não tem permissão para visualizar este investimento.'],
+            ])->status(403);
+        }
+
+        $resumo = $this->calculoService->calcularResumoCompleto($investimento);
+
+        return response()->json([
+            'sucesso' => true,
+            'resumo' => $resumo,
+        ]);
     }
 }

@@ -64,7 +64,7 @@ class User extends Authenticatable // Agora usando o nome padrão User
 
     public function grupos(): BelongsToMany
     {
-        return $this->belongsToMany(GrupoUsuario::class, 'usuarios_grupos', 'user_id', 'grupo_id');
+        return $this->belongsToMany(GrupoUsuario::class, 'usuarios_grupos', 'usuario_id', 'grupo_id');
     }
 
     public function historicoAcoes(): HasMany

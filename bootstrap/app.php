@@ -12,7 +12,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // Registrar aliases de middleware
+        $middleware->alias([
+            'verificar.permissao' => \App\Http\Middleware\VerificarPermissao::class,
+            'registrar.acao' => \App\Http\Middleware\RegistrarAcao::class,
+        ]);
+
+        // Adicionar middleware global de auditoria para rotas API
+        $middleware->group('api', [
+            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+            \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\RegistrarAcao::class, // Auditoria global
+        ]);
     })
 
     ->withExceptions(function (Exceptions $exceptions) {
