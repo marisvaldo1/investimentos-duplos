@@ -1,0 +1,11 @@
+RewriteEngine On
+
+# Redirecionar /investimentos-duplos/public para o frontend
+RewriteRule ^investimentos-duplos/public/?(.*)$ /frontend/index.php [QSA,L]
+
+# Permitir acesso direto aos arquivos estáticos
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule . - [L]
+
+# Redirecionar raiz para investimentos-duplos/public
+RewriteRule ^$ /investimentos-duplos/public [R=301,L]
